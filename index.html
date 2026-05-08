@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>הוראות הכנה לפורמולות</title>
+    <style>
+        :root { 
+            --primary: #2c7a7b; 
+            --danger: #e53e3e; 
+            --bg: #f4f7f6; 
+            --text: #2d3748;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: '-apple-system', 'Segoe UI', system-ui, sans-serif; background-color: var(--bg); margin: 0; padding: 10px; color: var(--text); }
+        .card { max-width: 480px; margin: auto; background: white; padding: 20px; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); border-top: 6px solid var(--primary); }
+        h2 { color: var(--primary); text-align: center; font-size: 1.25em; margin-top: 5px; margin-bottom: 15px; font-weight: 800; }
+        
+        .main-label { display: block; margin-bottom: 4px; font-weight: 700; color: #4a5568; font-size: 0.85em; }
+        select.main-input { width: 100%; padding: 10px; border: 1px solid #cbd5e0; border-radius: 10px; font-size: 0.95em; font-weight: 600; background: #fff; margin-bottom: 12px; outline: none; }
+        select.main-input:focus { border-color: var(--primary); }
+
+        .conc-picker { display: flex; background: #edf2f7; padding: 3px; border-radius: 10px; margin-bottom: 12px; }
+        .conc-option { flex: 1; text-align: center; }
+        .conc-option input { display: none; }
+        .conc-option label { display: block; padding: 8px 2px; cursor: pointer; border-radius: 8px; font-weight: 700; color: #4a5568; font-size: 0.85em; transition: 0.2s; }
+        .conc-option input:checked + label { background: var(--primary); color: white; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+
+        .volume-row { display: flex; align-items: center; justify-content: space-between; background: #fff; padding: 8px 12px; border: 1px solid #cbd5e0; border-radius: 10px; margin-bottom: 12px; }
+        .volume-row label { font-weight: 700; color: #4a5568; font-size: 0.9em; margin: 0; }
+
+        .stepper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            direction: ltr; 
+            background: #fff;
+            border: 1px solid #cbd5e0;
+            border-radius: 10px;
+            padding: 2px;
+            width: 100%;
+            max-width: 100px;
+            margin: 0 auto;
+        }
+        .stepper button {
+            background: #edf2f7;
+            border: none;
+            color: var(--primary);
+            font-size: 1.2em;
+            font-weight: bold;
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.1s;
+            touch-action: manipulation; 
+        }
+        .stepper button:active { background: #cbd5e0; transform: scale(0.95); }
+        .stepper input {
+            border: none !important;
+            background: transparent !important;
+            width: 40px !important;
+            text-align: center;
+            font-size: 1.1em !important;
+            font-weight: 800 !important;
+            color: var(--primary) !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            -moz-appearance: textfield;
+        }
+        .stepper input::-webkit-outer-spin-button,
+        .stepper input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .volume-row .stepper { max-width: 115px; }
+        .volume-row .stepper input { width: 50px !important; }
+
+        /* גריד סימטרי תמיד: 2 עמודות על 2 שורות */
+        .enrich-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+        
+        .enrich-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 4px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .enrich-card label { display: block; font-size: 0.8em; font-weight: 700; color: #4a5568; margin-bottom: 8px; line-height: 1.1; }
+        .enrich-card .pct-symbol { color: #a0aec0; font-weight: normal; font-size: 0.9em; }
+
+        select.enrich-select { 
+            width: 100%; max-width: 90px; margin: 0 auto; text-align: center; font-size: 0.95em; font-weight: 800; 
+            color: var(--primary); padding: 5px 2px; border: 1px solid #cbd5e0; 
+            border-radius: 10px; background: white; display: block; text-align-last: center;
+            height: 34px;
+        }
+        
+        .warning-box { background: #fff5f5; border: 1px solid var(--danger); color: #c53030; padding: 8px; border-radius: 10px; margin-top: 10px; margin-bottom: 10px; font-weight: 700; text-align: center; font-size: 0.85em; display: none; }
+
+        .results-container { display: none; } 
+        .results-table { border-radius: 12px; overflow: hidden; border: 1px solid #e2e8f0; }
+        
+        .res-title { padding: 8px 12px; font-size: 0.9em; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+        .res-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid rgba(0,0,0,0.05); }
+        .res-row:last-child { border-bottom: none; }
+        
+        .res-label { flex: 1; font-weight: 600; display: flex; align-items: center; gap: 6px; font-size: 0.85em; }
+        .res-icon { font-size: 1.1em; width: 18px; text-align: center; flex-shrink: 0; }
+        
+        .res-value-block { text-align: left; flex-shrink: 0; display: flex; flex-direction: column; justify-content: center; }
+        .res-value { font-weight: 800; font-size: 1.1em; }
+        .math-number { direction: ltr; display: inline-block; unicode-bidi: embed; }
+        
+        .scoop-type { font-size: 0.75em; font-weight: normal; margin-right: 2px; }
+        .sub-info { font-size: 0.8em; display: block; margin-top: 2px; text-align: left; font-weight: 500; }
+        .small-grams { display: block; font-size: 0.8em; margin-top: 1px; font-weight: normal; }
+
+        .theme-base { background-color: #f0fdf4; border-bottom: 3px solid white; }
+        .theme-base .res-title { background-color: #bbf7d0; color: #14532d; }
+        .theme-base .res-label { color: #166534; }
+        .theme-base .res-value { color: #15803d; }
+        .theme-base .scoop-type, .theme-base .small-grams, .theme-base .sub-info { color: #16a34a; }
+        .theme-base .highlight-row { background-color: #dcfce7; }
+
+        .theme-enrich { background-color: #faf5ff; }
+        .theme-enrich .res-title { background-color: #e9d8fd; color: #553c9a; }
+        .theme-enrich .res-label { color: #44337a; }
+        .theme-enrich .res-value { color: #553c9a; }
+        .theme-enrich .scoop-type, .theme-enrich .small-grams, .theme-enrich .sub-info { color: #805ad5; }
+
+        .footer { margin-top: 15px; text-align: center; font-size: 10px; color: #a0aec0; padding-top: 10px; }
+
+        @media (max-width: 400px) {
+            body { padding: 4px; }
+            .card { padding: 12px; border-radius: 16px; }
+            .enrich-grid { gap: 6px; }
+            .enrich-card label { font-size: 0.75rem; }
+            .res-row { padding: 8px 10px; align-items: flex-start; }
+            .res-value { font-size: 1.05em; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>הוראות הכנה לפורמולות</h2>
+    
+    <label class="main-label">סוג בסיס/פורמולה:</label>
+    <select id="type" onchange="calc()" class="main-input">
+        <option value="large">מטרנה/סימילאק (1:60)</option>
+        <option value="small">נוטרילון/נאוקייט (1:30)</option>
+        <option value="breastmilk">חלב אם</option>
+    </select>
+
+    <div id="conc-section">
+        <div class="conc-picker">
+            <div class="conc-option"><input type="radio" name="conc" id="c13" value="std" checked onclick="calc()"><label for="c13">13.5%</label></div>
+            <div class="conc-option"><input type="radio" name="conc" id="c15" value="15" onclick="calc()"><label for="c15">15%</label></div>
+            <div class="conc-option"><input type="radio" name="conc" id="c18" value="18" onclick="calc()"><label for="c18">18%</label></div>
+        </div>
+    </div>
+
+    <div class="volume-row">
+        <label>נפח הזנה (מ"ל):</label>
+        <div class="stepper">
+            <button type="button" onclick="adj('vol', -10)">-</button>
+            <input type="number" id="vol" value="" placeholder="0" oninput="calc()">
+            <button type="button" onclick="adj('vol', 10)">+</button>
+        </div>
+    </div>
+
+    <div class="enrich-grid" id="enrich-grid">
+        <div class="enrich-card" id="card-neosure" style="display:none;">
+            <label>נאושור</label>
+            <select id="pNeosure" onchange="calc()" class="enrich-select">
+                <option value="0">ללא</option>
+                <option value="1.5">1.5%</option>
+                <option value="4.5">4.5%</option>
+            </select>
+        </div>
+
+        <div class="enrich-card" id="card-bc">
+            <label>בייביקלורי <span class="pct-symbol">%</span></label>
+            <div class="stepper">
+                <button type="button" onclick="adj('pBC', -1)">-</button>
+                <input type="number" id="pBC" value="" placeholder="0" oninput="calc()">
+                <button type="button" onclick="adj('pBC', 1)">+</button>
+            </div>
+        </div>
+        
+        <div class="enrich-card" id="card-porridge">
+            <label>דייסה <span class="pct-symbol">%</span></label>
+            <div class="stepper">
+                <button type="button" onclick="adj('pP', -1)">-</button>
+                <input type="number" id="pP" value="" placeholder="0" oninput="calc()">
+                <button type="button" onclick="adj('pP', 1)">+</button>
+            </div>
+        </div>
+        
+        <div class="enrich-card" id="card-grape">
+            <label>סוכר ענבים <span class="pct-symbol">%</span></label>
+            <div class="stepper">
+                <button type="button" onclick="adj('pGrape', -1)">-</button>
+                <input type="number" id="pGrape" value="" placeholder="0" oninput="calc()">
+                <button type="button" onclick="adj('pGrape', 1)">+</button>
+            </div>
+        </div>
+        
+        <div class="enrich-card" id="card-oil">
+            <label>שמן קנולה/MCT <span class="pct-symbol">%</span></label>
+            <div class="stepper">
+                <button type="button" onclick="adj('oil', -0.5)">-</button>
+                <input type="number" id="oil" value="" placeholder="0" oninput="calc()">
+                <button type="button" onclick="adj('oil', 0.5)">+</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="warning" class="warning-box">
+        ⚠️ כמות הפורמולה אינה שלמה. יש לדייק במדידה!
+    </div>
+
+    <div class="results-container" id="results-container">
+        <div class="results-table" id="res"></div>
+    </div>
+
+    <div class="footer">
+        <strong>ענת מסלנסקי - דיאטנית קלינית</strong><br>
+        היחידה לתזונה, מרכז שניידר לילדים | © 2026
+    </div>
+</div>
+
+<script>
+    function adj(id, delta) {
+        const inp = document.getElementById(id);
+        let val = parseFloat(inp.value) || 0;
+        val += delta;
+        if (val < 0) val = 0;
+        val = Math.round(val * 10) / 10; 
+        inp.value = val === 0 ? "" : val;
+        calc();
+    }
+
+    function toFrac(n) {
+        if (n <= 0) return "<span class='math-number'>0</span>";
+        let rounded = Math.round(n * 100) / 100;
+        let w = Math.floor(rounded);
+        let r = rounded - w;
+        
+        if (r === 0) return `<span class="math-number">${w}</span>`;
+        
+        let f = "";
+        if (Math.abs(r - 0.25) <= 0.05) f = "¼";
+        else if (Math.abs(r - 0.33) <= 0.05) f = "⅓";
+        else if (Math.abs(r - 0.5) <= 0.05) f = "½";
+        else if (Math.abs(r - 0.66) <= 0.05) f = "⅔";
+        else if (Math.abs(r - 0.75) <= 0.05) f = "¾";
+        else if (r > 0.95) { w += 1; f = ""; r = 0; }
+        else if (r < 0.05) { f = ""; r = 0; }
+        
+        if (f !== "") {
+            if (w === 0) return `<span class="math-number">${f}</span>`;
+            return `<span class="math-number">${w} ${f}</span>`;
+        }
+        
+        return `<span class="math-number">${rounded.toFixed(1).replace(/\.0$/, '')}</span>`; 
+    }
+
+    function isPlural(n) {
+        if (n === 0) return true; 
+        if (n <= 1) return false; 
+        return true; 
+    }
+
+    function formatScoop(n, type) {
+        const p = isPlural(n);
+        if (type === 'formula') return p ? 'כפיות פורמולה' : 'כפית פורמולה';
+        if (type === 'formula_small') return p ? 'כפיות פורמולה קטנות' : 'כפית פורמולה קטנה';
+        if (type === 'orig') return p ? 'כפיות מקוריות' : 'כפית מקורית';
+        if (type === 'orig_flat') return p ? 'כפיות מקוריות מחוקות (1ג\')' : 'כפית מקורית מחוקה (1ג\')';
+        if (type === 'bc') return p ? 'כפיות בייביקלורי (1ג\')' : 'כפית בייביקלורי (1ג\')';
+        if (type === 'form_12') return p ? 'כפיות פורמולה (12ג\')' : 'כפית פורמולה (12ג\')';
+        if (type === 'form_6') return p ? 'כפיות פורמולה (6ג\')' : 'כפית פורמולה (6ג\')';
+        return type;
+    }
+
+    function calc() {
+        const type = document.getElementById('type').value;
+        const isBM = (type === 'breastmilk');
+        
+        const volInput = document.getElementById('vol').value;
+        const vol = parseFloat(volInput) || 0;
+        
+        document.getElementById('conc-section').style.display = isBM ? 'none' : 'block';
+        
+        document.getElementById('card-neosure').style.display = isBM ? 'flex' : 'none';
+        document.getElementById('card-bc').style.display = 'flex';
+        
+        const displayOthers = isBM ? 'none' : 'flex';
+        document.getElementById('card-porridge').style.display = displayOthers;
+        document.getElementById('card-grape').style.display = displayOthers;
+        document.getElementById('card-oil').style.display = displayOthers;
+
+        if (isBM) {
+            document.getElementById('pP').value = "";
+            document.getElementById('pGrape').value = "";
+            document.getElementById('oil').value = "";
+        } else {
+            document.getElementById('pNeosure').value = "0"; 
+        }
+
+        if (vol <= 0 || volInput === "") {
+            document.getElementById('results-container').style.display = 'none';
+            document.getElementById('warning').style.display = 'none';
+            return;
+        }
+        
+        document.getElementById('results-container').style.display = 'block';
+
+        const conc = document.querySelector('input[name="conc"]:checked').value;
+        const pBC = parseFloat(document.getElementById('pBC').value) || 0;
+        const pP = parseFloat(document.getElementById('pP').value) || 0;
+        const pOil = parseFloat(document.getElementById('oil').value) || 0;
+        const pNeosure = parseFloat(document.getElementById('pNeosure').value) || 0;
+        const pGrape = parseFloat(document.getElementById('pGrape').value) || 0;
+
+        let water = 0, scoopsFormula = 0, estimatedVol = 0;
+        let waterStr = "";
+        
+        if (!isBM) {
+            if (type === 'large') {
+                if (conc === 'std') { water = vol; scoopsFormula = vol / 60; }
+                else if (conc === '15') { water = vol; scoopsFormula = vol / 50; }
+                else { scoopsFormula = vol / 50; }
+            } else {
+                if (conc === 'std') { water = vol; scoopsFormula = vol / 30; }
+                else if (conc === '15') { water = vol; scoopsFormula = vol / 25; }
+                else { scoopsFormula = vol / 25; }
+            }
+            
+            if (conc === '18') {
+                waterStr = `השלמה ל- <span class="math-number">${Math.round(vol)}</span> <small class="scoop-type">מ"ל</small>`;
+            } else {
+                waterStr = `<span class="math-number">${Math.round(water)}</span> <small class="scoop-type">מ"ל</small>`;
+            }
+
+            if (conc === '15') {
+                estimatedVol = water + (scoopsFormula * (type === 'large' ? 4.5 : 2.25));
+            }
+        }
+
+        let showWarning = false;
+        if (!isBM) {
+            let remainderFormula = scoopsFormula - Math.floor(scoopsFormula);
+            showWarning = (remainderFormula > 0.05 && remainderFormula <= 0.9);
+        }
+        document.getElementById('warning').style.display = showWarning ? "block" : "none";
+
+        const gramsBC = (pBC * vol) / 100;
+        const gramsP = (pP * vol) / 100;
+        const gramsGrape = (pGrape * vol) / 100;
+        const mlOil = (vol * pOil) / 100;
+
+        const gBC_str = Number.isInteger(gramsBC) ? gramsBC : gramsBC.toFixed(1);
+        const gP_str = Number.isInteger(gramsP) ? gramsP : gramsP.toFixed(1);
+        const gGrape_str = Number.isInteger(gramsGrape) ? gramsGrape : gramsGrape.toFixed(1);
+
+        let h = '';
+
+        h += `<div class="theme-base">
+                <div class="res-title"><span class="res-icon">🍼</span> הכנת בסיס</div>`;
+
+        if (isBM) {
+            h += `<div class="res-row">
+                    <span class="res-label">
+                        <span class="label-text">כמות חלב אם</span>
+                    </span>
+                    <div class="res-value-block">
+                        <span class="res-value"><span class="math-number">${Math.round(vol)}</span> <small class="scoop-type">מ"ל</small></span>
+                    </div>
+                 </div>`;
+        } else {
+            h += `<div class="res-row">
+                        <span class="res-label">
+                            <span class="label-text">כמות מים</span>
+                        </span>
+                        <div class="res-value-block">
+                            <span class="res-value" style="font-size: 1.05em;">${waterStr}</span>
+                        </div>
+                     </div>`;
+                     
+            h += `<div class="res-row">
+                    <span class="res-label">
+                        <span class="label-text">כפיות פורמולה</span>
+                    </span>
+                    <div class="res-value-block">
+                        <span class="res-value">${toFrac(scoopsFormula)}</span>
+                    </div>
+                  </div>`;
+                  
+            if (conc === '15') {
+                h += `<div class="res-row highlight-row">
+                        <span class="res-label">
+                            <span class="label-text">
+                                נפח סופי מוערך
+                                <span class="small-grams">(לאחר דחיקת האבקה)</span>
+                            </span>
+                        </span>
+                        <div class="res-value-block">
+                            <span class="res-value"><span class="math-number">~${Math.round(estimatedVol)}</span> <small class="scoop-type">מ"ל</small></span>
+                        </div>
+                      </div>`;
+            }
+        }
+        h += `</div>`; 
+        
+        let hasEnrichments = (pBC > 0 || pP > 0 || pOil > 0 || pGrape > 0 || (isBM && pNeosure > 0));
+        
+        if (hasEnrichments) {
+            h += `<div class="theme-enrich">
+                    <div class="res-title"><span class="res-icon">✨</span> העשרות</div>`;
+
+            if (isBM && pNeosure > 0) {
+                let neoGrams = (vol * pNeosure) / 100;
+                let neo_str = Number.isInteger(neoGrams) ? neoGrams : neoGrams.toFixed(1);
+                
+                let neoScoops_bc = neoGrams; 
+                let neoScoops_small = (vol / 100) * (pNeosure === 1.5 ? 0.5 : 1); 
+                
+                h += `<div class="res-row">
+                        <span class="res-label">
+                            <span class="label-text">נאושור</span>
+                        </span>
+                        <div class="res-value-block">
+                            <span class="res-value"><span class="math-number">${neo_str}</span> <small class="scoop-type">גרם</small></span>
+                            <span class="sub-info">${toFrac(neoScoops_bc)} ${formatScoop(neoScoops_bc, 'bc')} <br> או ${toFrac(neoScoops_small)} ${formatScoop(neoScoops_small, 'formula_small')}</span>
+                        </div>
+                      </div>`;
+            }
+
+            if (pBC > 0) {
+                if (isBM) {
+                    let bcScoops_small = gramsBC / 4;
+                    h += `<div class="res-row">
+                            <span class="res-label">
+                                <span class="label-text">בייביקלורי</span>
+                            </span>
+                            <div class="res-value-block">
+                                <span class="res-value"><span class="math-number">${gBC_str}</span> <small class="scoop-type">גרם</small></span>
+                                <span class="sub-info">${toFrac(gramsBC)} ${formatScoop(gramsBC, 'orig_flat')} <br> או ${toFrac(bcScoops_small)} ${formatScoop(bcScoops_small, 'formula_small')}</span>
+                            </div>
+                          </div>`;
+                } else {
+                    let bcScoops = gramsBC / (type === 'large' ? 8 : 4);
+                    h += `<div class="res-row">
+                            <span class="res-label">
+                                <span class="label-text">בייביקלורי</span>
+                            </span>
+                            <div class="res-value-block">
+                                <span class="res-value"><span class="math-number">${gBC_str}</span> <small class="scoop-type">גרם</small></span>
+                                <span class="sub-info">${toFrac(gramsBC)} ${formatScoop(gramsBC, 'orig')} <br> או ${toFrac(bcScoops)} ${formatScoop(bcScoops, 'formula')}</span>
+                            </div>
+                          </div>`;
+                }
+            }
+            
+            if (pP > 0 && !isBM) {
+                let pScoops = gramsP / (type === 'large' ? 6 : 3);
+                
+                h += `<div class="res-row">
+                        <span class="res-label">
+                            <span class="label-text">דייסה</span>
+                        </span>
+                        <div class="res-value-block">
+                            <span class="res-value"><span class="math-number">${gP_str}</span> <small class="scoop-type">גרם</small></span>
+                            <span class="sub-info">${toFrac(pScoops)} ${formatScoop(pScoops, 'formula')}</span>
+                        </div>
+                      </div>`;
+            }
+
+            if (pGrape > 0 && !isBM) {
+                let bcGrapeScoops = gramsGrape; 
+                let altGrapeScoops = gramsGrape / (type === 'large' ? 12 : 6);
+                
+                h += `<div class="res-row">
+                        <span class="res-label">
+                            <span class="label-text">סוכר ענבים</span>
+                        </span>
+                        <div class="res-value-block">
+                            <span class="res-value"><span class="math-number">${gGrape_str}</span> <small class="scoop-type">גרם</small></span>
+                            <span class="sub-info">${toFrac(bcGrapeScoops)} ${formatScoop(bcGrapeScoops, 'bc')} <br> או ${toFrac(altGrapeScoops)} ${formatScoop(altGrapeScoops, type === 'large' ? 'form_12' : 'form_6')}</span>
+                        </div>
+                      </div>`;
+            }
+
+            if (pOil > 0 && !isBM) {
+                h += `<div class="res-row">
+                        <span class="res-label">
+                            <span class="label-text">שמן קנולה/MCT</span>
+                        </span>
+                        <div class="res-value-block">
+                            <span class="res-value"><span class="math-number">${mlOil.toFixed(1)}</span> <small class="scoop-type">מ"ל</small></span>
+                        </div>
+                      </div>`;
+            }
+
+            h += `</div>`; 
+        }
+
+        document.getElementById('res').innerHTML = h;
+    }
+    
+    calc();
+</script>
+
+</body>
+</html>
